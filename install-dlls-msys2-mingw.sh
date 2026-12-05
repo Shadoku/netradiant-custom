@@ -4,7 +4,10 @@
 
 INSTALLDIR=`pwd`/install
 
-if [[ `file $INSTALLDIR/radiant.exe` == *"x86-64"* ]]; then
+# MINGW_PREFIX is set by the MSYS2 shell: /mingw64, /ucrt64, ...
+if [ -n "$MINGW_PREFIX" ]; then
+    MINGWDIR=$MINGW_PREFIX
+elif [[ `file $INSTALLDIR/radiant.exe` == *"x86-64"* ]]; then
     MINGWDIR=/mingw64
 else
     MINGWDIR=/mingw32

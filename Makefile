@@ -282,7 +282,7 @@ ifneq "$(filter MINGW32_NT%,$(UNAME_S))" ""
 	endif
 endif
 
-ifneq "$(filter MINGW64_NT%,$(UNAME_S))" ""
+ifneq "$(filter MINGW64_NT% UCRT64_NT%,$(UNAME_S))" ""
 	OS = Win32
 	ifeq ($(UNAME_O),Msys)
 		DLLINSTALL = install-dlls-msys2-mingw.sh

@@ -16,9 +16,10 @@ jobs:
           #   msystem: MINGW32
           #   prefix: mingw-w64-i686
 
+          # UCRT64: MSYS2 no longer ships every Qt 5 package (qt5-svg) for MINGW64
           - arch: x86_64
-            msystem: MINGW64
-            prefix: mingw-w64-x86_64
+            msystem: UCRT64
+            prefix: mingw-w64-ucrt-x86_64
 
     defaults:
       run:
