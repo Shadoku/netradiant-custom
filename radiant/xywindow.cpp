@@ -1271,6 +1271,9 @@ void XYWnd::XY_DrawAxis(){
 	NDIM1NDIM2( m_viewType )
 	const float w = ( m_nWidth / 2 / m_fScale );
 	const float h = ( m_nHeight / 2 / m_fScale );
+	// the axis icon and its letters are laid out in logical pixels: px is one of them in world units
+	const float uiScale = GlobalOpenGL().m_font->getScale();
+	const float px = uiScale / m_fScale;
 
 	const Colour4b colourX = ( m_viewType == YZ ) ? g_colour_y : g_colour_x;
 	const Colour4b colourY = ( m_viewType == XY ) ? g_colour_y : g_colour_z;
@@ -1284,32 +1287,33 @@ void XYWnd::XY_DrawAxis(){
 #endif
 	// draw two lines with corresponding axis colors to highlight current view
 	// horizontal line: nDim1 color
-	gl().glLineWidth( 2 );
+	gl().glLineWidth( 2 * uiScale );
 	gl().glBegin( GL_LINES );
 	gl().glColor3ubv( &colourX.r );
-	gl().glVertex2f( m_vOrigin[nDim1] - w + 40 / m_fScale, m_vOrigin[nDim2] + h - 45 / m_fScale );
-	gl().glVertex2f( m_vOrigin[nDim1] - w + 65 / m_fScale, m_vOrigin[nDim2] + h - 45 / m_fScale );
+	gl().glVertex2f( m_vOrigin[nDim1] - w + 40 * px, m_vOrigin[nDim2] + h - 45 * px );
+	gl().glVertex2f( m_vOrigin[nDim1] - w + 65 * px, m_vOrigin[nDim2] + h - 45 * px );
 	gl().glVertex2f( 0, 0 );
-	gl().glVertex2f( 32 / m_fScale, 0 );
+	gl().glVertex2f( 32 * px, 0 );
 	gl().glColor3ubv( &colourY.r );
-	gl().glVertex2f( m_vOrigin[nDim1] - w + 40 / m_fScale, m_vOrigin[nDim2] + h - 45 / m_fScale );
-	gl().glVertex2f( m_vOrigin[nDim1] - w + 40 / m_fScale, m_vOrigin[nDim2] + h - 20 / m_fScale );
+	gl().glVertex2f( m_vOrigin[nDim1] - w + 40 * px, m_vOrigin[nDim2] + h - 45 * px );
+	gl().glVertex2f( m_vOrigin[nDim1] - w + 40 * px, m_vOrigin[nDim2] + h - 20 * px );
 	gl().glVertex2f( 0, 0 );
-	gl().glVertex2f( 0, 32 / m_fScale );
+	gl().glVertex2f( 0, 32 * px );
 	gl().glEnd();
 	gl().glLineWidth( 1 );
 	// now print axis symbols
-	const int fontHeight = GlobalOpenGL().m_font->getPixelHeight();
+	// font sizes are in device pixels already: convert to the logical pixels used here
+	const float fontHeight = GlobalOpenGL().m_font->getPixelHeight() / uiScale;
 	const float fontWidth = fontHeight * .55f;
 	gl().glColor3ubv( &colourX.r );
-	gl().glRasterPos2f( m_vOrigin[nDim1] - w + ( 65 - 3 - fontWidth ) / m_fScale, m_vOrigin[nDim2] + h - ( 45 + 3 + fontHeight ) / m_fScale );
+	gl().glRasterPos2f( m_vOrigin[nDim1] - w + ( 65 - 3 - fontWidth ) * px, m_vOrigin[nDim2] + h - ( 45 + 3 + fontHeight ) * px );
 	GlobalOpenGL().drawChar( g_AxisName[nDim1] );
-	gl().glRasterPos2f( ( 32 - fontWidth / 2 ) / m_fScale, -( 0 + 3 + fontHeight ) / m_fScale );
+	gl().glRasterPos2f( ( 32 - fontWidth / 2 ) * px, -( 0 + 3 + fontHeight ) * px );
 	GlobalOpenGL().drawChar( g_AxisName[nDim1] );
 	gl().glColor3ubv( &colourY.r );
-	gl().glRasterPos2f( m_vOrigin[nDim1] - w + ( 40 - 4 - fontWidth ) / m_fScale, m_vOrigin[nDim2] + h - ( 20 + 3 + fontHeight ) / m_fScale );
+	gl().glRasterPos2f( m_vOrigin[nDim1] - w + ( 40 - 4 - fontWidth ) * px, m_vOrigin[nDim2] + h - ( 20 + 3 + fontHeight ) * px );
 	GlobalOpenGL().drawChar( g_AxisName[nDim2] );
-	gl().glRasterPos2f( ( 0 - 3 - fontWidth ) / m_fScale, ( 32 - fontHeight / 2 ) / m_fScale );
+	gl().glRasterPos2f( ( 0 - 3 - fontWidth ) * px, ( 32 - fontHeight / 2 ) * px );
 	GlobalOpenGL().drawChar( g_AxisName[nDim2] );
 }
 
@@ -1333,9 +1337,14 @@ void XYWnd::XY_DrawGrid() {
 
 	const int mask = ( 1 << ( power - minor_power ) ) - 1;
 
-	while ( ( stepx * m_fScale ) <= 32.0f ) // text step x must be at least 32
+	// space the coordinate labels by the font's size, so they do not run together when it is large
+	const float uiScale = GlobalOpenGL().m_font->getScale();
+	const float fontHeight = GlobalOpenGL().m_font->getPixelHeight();
+	const float textStepX = std::max( 32 * uiScale, fontHeight * 3.5f ); // about six digits wide
+	const float textStepY = std::max( 32 * uiScale, fontHeight * 2 );
+	while ( ( stepx * m_fScale ) <= textStepX )
 		stepx *= 2;
-	while ( ( stepy * m_fScale ) <= 32.0f ) // text step y must be at least 32
+	while ( ( stepy * m_fScale ) <= textStepY )
 		stepy *= 2;
 
 	const float a = ( ( GetSnapGridSize() > 0 ) ? 1.0f : 0.3f );
@@ -1457,8 +1466,8 @@ void XYWnd::XY_DrawGrid() {
 	// draw coordinate text if needed
 	if ( g_xywindow_globals_private.show_coordinates ) {
 		gl().glColor4fv( vector4_to_array( Vector4( g_xywindow_globals.color_gridtext, 1 ) ) );
-		const float offx = m_vOrigin[nDim2] + h - ( 1 + GlobalOpenGL().m_font->getPixelHeight() ) / m_fScale;
-		const float offy = m_vOrigin[nDim1] - w +  4                                            / m_fScale;
+		const float offx = m_vOrigin[nDim2] + h - ( uiScale + fontHeight ) / m_fScale;
+		const float offy = m_vOrigin[nDim1] - w + 4 * uiScale / m_fScale;
 		const float fontDescent = ( GlobalOpenGL().m_font->getPixelDescent() - 1 ) / m_fScale;
 		for ( x = xb - fmod( xb, stepx ); x <= xe; x += stepx ) {
 			gl().glRasterPos2f( x, offx );
@@ -1477,7 +1486,7 @@ void XYWnd::XY_DrawGrid() {
 	}
 	else{
 		gl().glColor3fv( vector3_to_array( Active()? g_xywindow_globals.color_viewname : g_xywindow_globals.color_gridtext ) );
-		gl().glRasterPos2f( m_vOrigin[nDim1] - w + 35 / m_fScale, m_vOrigin[nDim2] + h - ( GlobalOpenGL().m_font->getPixelHeight() * 2 ) / m_fScale );
+		gl().glRasterPos2f( m_vOrigin[nDim1] - w + 35 * uiScale / m_fScale, m_vOrigin[nDim2] + h - ( fontHeight * 2 ) / m_fScale );
 		GlobalOpenGL().drawString( ViewType_getTitle( m_viewType ) );
 	}
 
@@ -1641,44 +1650,47 @@ void XYWnd::PaintSizeInfo( const int nDim1, const int nDim2 ){
 
 	Vector3 v( g_vector3_identity );
 
+	// the brackets and labels are laid out in logical pixels: px is one of them in world units
+	const float px = GlobalOpenGL().m_font->getScale() / m_fScale;
+
 	gl().glBegin( GL_LINE_STRIP );
 	v[nDim1] = min[nDim1];
-	v[nDim2] = min[nDim2] - 6.f / m_fScale;
+	v[nDim2] = min[nDim2] - 6.f * px;
 	gl().glVertex3fv( vector3_to_array( v ) );
-	v[nDim2] = min[nDim2] - 10.f / m_fScale;
+	v[nDim2] = min[nDim2] - 10.f * px;
 	gl().glVertex3fv( vector3_to_array( v ) );
 	v[nDim1] = max[nDim1];
 	gl().glVertex3fv( vector3_to_array( v ) );
-	v[nDim2] = min[nDim2] - 6.f / m_fScale;
+	v[nDim2] = min[nDim2] - 6.f * px;
 	gl().glVertex3fv( vector3_to_array( v ) );
 	gl().glEnd();
 
 	gl().glBegin( GL_LINE_STRIP );
 	v[nDim2] = max[nDim2];
-	v[nDim1] = max[nDim1] + 6.f / m_fScale;
+	v[nDim1] = max[nDim1] + 6.f * px;
 	gl().glVertex3fv( vector3_to_array( v ) );
-	v[nDim1] = max[nDim1] + 10.f / m_fScale;
+	v[nDim1] = max[nDim1] + 10.f * px;
 	gl().glVertex3fv( vector3_to_array( v ) );
 	v[nDim2] = min[nDim2];
 	gl().glVertex3fv( vector3_to_array( v ) );
-	v[nDim1] = max[nDim1] + 6.f / m_fScale;
+	v[nDim1] = max[nDim1] + 6.f * px;
 	gl().glVertex3fv( vector3_to_array( v ) );
 	gl().glEnd();
 
 	const int fontHeight = GlobalOpenGL().m_font->getPixelHeight();
 
 	v[nDim1] = mid[nDim1];
-	v[nDim2] = min[nDim2] - ( 10 + 2 + fontHeight ) / m_fScale;
+	v[nDim2] = min[nDim2] - ( 10 + 2 ) * px - fontHeight / m_fScale;
 	gl().glRasterPos3fv( vector3_to_array( v ) );
 	GlobalOpenGL().drawString( dimensions( dimStrings[nDim1], size[nDim1] ) );
 
-	v[nDim1] = max[nDim1] + 16.f / m_fScale;
+	v[nDim1] = max[nDim1] + 16.f * px;
 	v[nDim2] = mid[nDim2] - fontHeight / m_fScale / 2;
 	gl().glRasterPos3fv( vector3_to_array( v ) );
 	GlobalOpenGL().drawString( dimensions( dimStrings[nDim2], size[nDim2] ) );
 
-	v[nDim1] = min[nDim1] + 4.f / m_fScale;
-	v[nDim2] = max[nDim2] + 5.f / m_fScale;
+	v[nDim1] = min[nDim1] + 4.f * px;
+	v[nDim2] = max[nDim2] + 5.f * px;
 	gl().glRasterPos3fv( vector3_to_array( v ) );
 	GlobalOpenGL().drawString( dimensions( '(', dimStrings[nDim1], min[nDim1], "  ", dimStrings[nDim2], max[nDim2], ')' ) );
 }
@@ -1946,7 +1958,7 @@ void XYWnd::XY_Draw(){
 
 		gl().glColor3fv( vector3_to_array( g_xywindow_globals.color_viewname ) );
 
-		gl().glRasterPos3f( 2, 0, 0 );
+		gl().glRasterPos3f( 2 * GlobalOpenGL().m_font->getScale(), 0, 0 );
 		extern const char* Renderer_GetStats( int frame2frame );
 		GlobalOpenGL().drawString( Renderer_GetStats( m_render_time.elapsed_msec() ) );
 		m_render_time.start();

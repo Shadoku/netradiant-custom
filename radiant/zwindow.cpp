@@ -758,7 +758,10 @@ void ZWnd::Z_DrawGrid( bool text ){
 
 	const int mask = ( 1 << ( power - minor_power ) ) - 1;
 
-	while ( ( stepy * m_fScale ) <= 32.0f ) // text step y must be at least 32
+	// as in the XY view: space the labels by the font's size
+	const float uiScale = GlobalOpenGL().m_font->getScale();
+	const float textStepY = std::max( 32 * uiScale, GlobalOpenGL().m_font->getPixelHeight() * 2.f );
+	while ( ( stepy * m_fScale ) <= textStepY )
 		stepy *= 2;
 
 	const float h = ( m_nHeight / 2 / m_fScale );
@@ -770,7 +773,7 @@ void ZWnd::Z_DrawGrid( bool text ){
 		const float fontDescent = ( GlobalOpenGL().m_font->getPixelDescent() - 1 ) / m_fScale;
 		char label[32];
 		for ( float y = yb - fmod( yb, stepy ); y <= ye; y += stepy ) {
-			gl().glRasterPos2f( 4, y - fontDescent );
+			gl().glRasterPos2f( 4 * uiScale, y - fontDescent );
 			sprintf( label, "%g", y );
 			GlobalOpenGL().drawString( label );
 		}
@@ -910,7 +913,8 @@ void ZWnd::Z_DrawDragInfo(){
 
 	// a bar across the top of the view; y is in world units
 	const float top = m_origin + m_nHeight / 2 / m_fScale;
-	const float height = ( GlobalOpenGL().m_font->getPixelHeight() + 4 ) / m_fScale;
+	const float uiScale = GlobalOpenGL().m_font->getScale();
+	const float height = ( GlobalOpenGL().m_font->getPixelHeight() + 4 * uiScale ) / m_fScale;
 	gl().glColor3fv( vector3_to_array( g_xywindow_globals.color_gridback ) );
 	gl().glBegin( GL_QUADS );
 	gl().glVertex2f( 0, top - height );
@@ -920,7 +924,7 @@ void ZWnd::Z_DrawDragInfo(){
 	gl().glEnd();
 
 	gl().glColor3fv( vector3_to_array( g_xywindow_globals.color_selbrushes ) );
-	gl().glRasterPos2f( 4, top - height + ( 2 - GlobalOpenGL().m_font->getPixelDescent() ) / m_fScale );
+	gl().glRasterPos2f( 4 * uiScale, top - height + ( 2 * uiScale - GlobalOpenGL().m_font->getPixelDescent() ) / m_fScale );
 	GlobalOpenGL().drawString( text.c_str() );
 }
 

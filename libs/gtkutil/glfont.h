@@ -29,10 +29,13 @@ public:
 	virtual int getPixelHeight() const = 0;
 	virtual int getPixelAscent() const = 0;
 	virtual int getPixelDescent() const = 0;
+	/// \brief Device pixels per logical pixel the font was built for. Multiply fixed pixel sizes laid out around text by it.
+	virtual float getScale() const = 0;
 	virtual void printString( const char *s ) = 0;
 	virtual void renderString( const char *s, const GLuint& tex, const unsigned char colour[3], unsigned int& out_wid, unsigned int& out_hei ) = 0;
 	virtual ~GLFont() = default;
 };
 
-GLFont *glfont_create( const char* family, int fontSize, const char* appPath );
+/// \p scale is the display's device pixel ratio: the views draw in device pixels, so the glyphs are built that much larger.
+GLFont *glfont_create( const char* family, int fontSize, const char* appPath, float scale );
 // release with delete

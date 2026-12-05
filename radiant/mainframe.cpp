@@ -2021,6 +2021,12 @@ void GridStatus_changed(){
 CopiedString g_OpenGLFont( "Myriad Pro" );
 int g_OpenGLFontSize = 8;
 
+// The views draw in device pixels, so the font is built larger by the display's scale.
+// With several displays this is the highest of their scales.
+static GLFont *OpenGLFont_create(){
+	return glfont_create( g_OpenGLFont.c_str(), g_OpenGLFontSize, g_strAppPath.c_str(), qApp->devicePixelRatio() );
+}
+
 void OpenGLFont_select(){
 	CopiedString newfont;
 	int newsize;
@@ -2030,7 +2036,7 @@ void OpenGLFont_select(){
 			delete GlobalOpenGL().m_font;
 			g_OpenGLFont = newfont;
 			g_OpenGLFontSize = newsize;
-			GlobalOpenGL().m_font = glfont_create( g_OpenGLFont.c_str(), g_OpenGLFontSize, g_strAppPath.c_str() );
+			GlobalOpenGL().m_font = OpenGLFont_create();
 		}
 		UpdateAllWindows();
 	}
@@ -2051,7 +2057,7 @@ void GlobalGL_sharedContextCreated(){
 	GlobalShaderCache().realise();
 	Textures_Realise();
 
-	GlobalOpenGL().m_font = glfont_create( g_OpenGLFont.c_str(), g_OpenGLFontSize, g_strAppPath.c_str() );
+	GlobalOpenGL().m_font = OpenGLFont_create();
 }
 
 void GlobalGL_sharedContextDestroyed(){

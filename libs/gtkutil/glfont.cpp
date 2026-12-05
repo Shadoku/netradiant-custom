@@ -101,10 +101,11 @@ class GLFontCallList final : public GLFont
 	const int m_pixelHeight;
 	const int m_pixelAscent;
 	const int m_pixelDescent;
+	const float m_scale;
 public:
-	GLFontCallList( GLuint displayList, GLuint atlas, const QFont& font, const QFontMetrics& metrics ) :
+	GLFontCallList( GLuint displayList, GLuint atlas, const QFont& font, const QFontMetrics& metrics, float scale ) :
 		m_displayList( displayList ), m_atlas( atlas ), m_font( font ), m_metrics( metrics ),
-		m_pixelHeight( m_metrics.height() ), m_pixelAscent( m_metrics.ascent() ), m_pixelDescent( m_metrics.descent() ){
+		m_pixelHeight( m_metrics.height() ), m_pixelAscent( m_metrics.ascent() ), m_pixelDescent( m_metrics.descent() ), m_scale( scale ){
 	}
 	~GLFontCallList(){
 		gl().glDeleteLists( m_displayList, 128 );
@@ -401,6 +402,9 @@ public:
 	}
 	int getPixelAscent() const override {
 		return m_pixelAscent;
+	}
+	float getScale() const override {
+		return m_scale;
 	}
 	int getPixelDescent() const override {
 		return m_pixelDescent;
@@ -699,11 +703,11 @@ GLFont *glfont_create( const char* font_string ){
 
 #elif 1
 
-GLFont *glfont_create( const char* family, int fontSize, const char* appPath ){
+GLFont *glfont_create( const char* family, int fontSize, const char* appPath, float scale ){
 	GLuint font_list_base = gl().glGenLists( 128 );
 
 	QFont font;
-	font.setPointSize( fontSize );
+	font.setPointSizeF( fontSize * scale );
 	{
 		const int id = QFontDatabase::addApplicationFont( QString( appPath ) + "bitmaps/MyriadPro-Regular.ttf" );
 		if( id >= 0 && string_equal( family, "Myriad Pro" ) )
@@ -789,7 +793,7 @@ GLFont *glfont_create( const char* family, int fontSize, const char* appPath ){
 		GlobalOpenGL_debugAssertNoErrors();
 	}
 
-	return new GLFontCallList( font_list_base, atlas, font, metrics );
+	return new GLFontCallList( font_list_base, atlas, font, metrics, scale );
 }
 
 
