@@ -2075,7 +2075,7 @@ void CamWnd::Cam_Draw(){
 	gl().glDisable( GL_LIGHTING );
 	gl().glDisable( GL_COLOR_MATERIAL );
 	gl().glDisable( GL_DEPTH_TEST );
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 
 	// draw the crosshair
 	if ( m_bFreeMove ) {

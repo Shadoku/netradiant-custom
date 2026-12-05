@@ -367,7 +367,7 @@ void XYWnd::overlayDraw(){
 	gl().glDisable( GL_TEXTURE_1D );
 
 //	gl().glDisable( GL_BLEND );
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 
 	if ( g_xywindow_globals_private.show_outline && Active() ) {
 		gl().glMatrixMode( GL_PROJECTION );
@@ -1300,7 +1300,7 @@ void XYWnd::XY_DrawAxis(){
 	gl().glVertex2f( 0, 0 );
 	gl().glVertex2f( 0, 32 * px );
 	gl().glEnd();
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 	// now print axis symbols
 	// font sizes are in device pixels already: convert to the logical pixels used here
 	const float fontHeight = GlobalOpenGL().m_font->getPixelHeight() / uiScale;
@@ -1461,7 +1461,7 @@ void XYWnd::XY_DrawGrid() {
 			gl().glDisable( GL_BLEND );
 		}
 	}
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 
 	// draw coordinate text if needed
 	if ( g_xywindow_globals_private.show_coordinates ) {
@@ -1560,7 +1560,7 @@ void XYWnd::XY_DrawBlockGrid(){
 	// draw major blocks
 
 	gl().glColor3fv( vector3_to_array( g_xywindow_globals.color_gridblock ) );
-	gl().glLineWidth( 2 );
+	gl().glLineWidth( 2 * GlobalOpenGL().pixelScale() );
 
 	gl().glBegin( GL_LINES );
 
@@ -1581,7 +1581,7 @@ void XYWnd::XY_DrawBlockGrid(){
 	}
 
 	gl().glEnd();
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 
 #if 0
 	// draw coordinate text if needed
@@ -1601,8 +1601,8 @@ void XYWnd::XY_DrawBlockGrid(){
 
 void XYWnd::DrawCameraIcon( const Vector3& origin, const Vector3& angles ){
 //	globalOutputStream() << "pitch " << angles[CAMERA_PITCH] << "   yaw " << angles[CAMERA_YAW] << '\n';
-	const float fov = 48 / m_fScale;
-	const float box = 16 / m_fScale;
+	const float fov = 48 * GlobalOpenGL().pixelScale() / m_fScale;
+	const float box = 16 * GlobalOpenGL().pixelScale() / m_fScale;
 
 	NDIM1NDIM2( m_viewType )
 	const float x = origin[nDim1];
@@ -1869,7 +1869,7 @@ void XYWnd::XY_Draw(){
 	gl().glTranslatef( -m_vOrigin[nDim1], -m_vOrigin[nDim2], 0 );
 
 	gl().glDisable( GL_LINE_STIPPLE );
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 	gl().glDisableClientState( GL_TEXTURE_COORD_ARRAY );
 	gl().glDisableClientState( GL_NORMAL_ARRAY );
 	gl().glDisableClientState( GL_COLOR_ARRAY );
@@ -1912,7 +1912,7 @@ void XYWnd::XY_Draw(){
 	GlobalOpenGL_debugAssertNoErrors();
 	gl().glDisable( GL_LINE_STIPPLE );
 	GlobalOpenGL_debugAssertNoErrors();
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 	GlobalOpenGL_debugAssertNoErrors();
 	gl().glActiveTexture( GL_TEXTURE0 );
 	gl().glClientActiveTexture( GL_TEXTURE0 );

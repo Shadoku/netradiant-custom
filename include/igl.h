@@ -43,13 +43,19 @@ struct OpenGLBinding
 
 	QOpenGLFunctions_2_0 *funcs;
 
-	OpenGLBinding() : contextValid( false ), funcs( nullptr ){
+	OpenGLBinding() : contextValid( false ), funcs( nullptr ), m_font( nullptr ){
 	}
 
 	/// \brief Asserts that there no OpenGL errors have occurred since the last call to glGetError.
 	void ( *assertNoErrors )( const char *file, int line );
 
 	GLFont *m_font; // MUST be set!
+
+	/// \brief Device pixels per logical pixel. The views draw and pick in device pixels:
+	/// multiply line widths, point sizes and pick distances by this, so they keep their size on a high-DPI display.
+	float pixelScale() const {
+		return m_font != nullptr? m_font->getScale() : 1;
+	}
 
 	/// \brief Renders \p string at the current raster-position of the current context.
 	void drawString( const char* string ) const {

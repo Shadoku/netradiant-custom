@@ -156,7 +156,7 @@ void CPointfile::GenerateDisplayList(){
 	for ( std::size_t i = 0; i < s_num_points; ++i )
 		gl().glVertex3fv( vector3_to_array( s_pointvecs[i] ) );
 	gl().glEnd();
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 
 	gl().glEndList();
 }

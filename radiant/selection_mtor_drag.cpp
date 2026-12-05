@@ -274,9 +274,9 @@ bool Scene_forEachBrush_setupExtrude( SelectionTest& test, DragExtrudeFaces& ext
 /// the face with the closest edge, plus a face around the corner from it, when the pointer is near a corner.
 /// \p cursor is the cursor to show there. Returns false, if the pointer is not near the outline.
 static bool selection_planesNearPointer( SelectionTest& test, std::vector<Plane3>& planes, EResizeCursor& cursor ){
-	const float c_band = 8; // pixels on each side of the outline
-	// the selection box is g_SELECT_EPSILON device pixels wide; the test measures in halves of it
-	const float band = c_band * qApp->devicePixelRatio() * 2 / g_SELECT_EPSILON;
+	const float c_band = 8; // logical pixels on each side of the outline
+	// the selection box is g_SELECT_EPSILON logical pixels wide; the test measures in halves of it
+	const float band = c_band * 2 / g_SELECT_EPSILON;
 
 	std::vector<BrushInstance::PlaneNear> nearPlanes;
 	Scene_forEachVisibleSelectedBrush( [&]( BrushInstance& brushInstance ){

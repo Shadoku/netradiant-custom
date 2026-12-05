@@ -2683,7 +2683,9 @@ public:
 		m_selector.m_window_update = callback;
 	}
 	void updateEpsilon(){
-		m_epsilon = DeviceVector( g_SELECT_EPSILON / static_cast<float>( m_width ), g_SELECT_EPSILON / static_cast<float>( m_height ) );
+		// the setting is in logical pixels, the view is in device pixels
+		const float epsilon = g_SELECT_EPSILON * GlobalOpenGL().pixelScale();
+		m_epsilon = DeviceVector( epsilon / m_width, epsilon / m_height );
 	}
 	void onSizeChanged( int width, int height ) override {
 		m_width = width;

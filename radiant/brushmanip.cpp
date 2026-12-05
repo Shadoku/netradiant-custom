@@ -1190,7 +1190,7 @@ void BrushFilters_construct(){
 #if 0
 
 void normalquantisation_draw(){
-	gl().glPointSize( 1 );
+	gl().glPointSize( GlobalOpenGL().pixelScale() );
 	gl().glBegin( GL_POINTS );
 	for ( std::size_t i = 0; i <= c_quantise_normal; ++i )
 	{

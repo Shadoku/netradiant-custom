@@ -67,8 +67,8 @@
 
 const int c_zwnd_minWidth = 24;
 const int c_zwnd_defaultWidth = 96;
-const int c_zwnd_edgeEpsilon = 4; // device pixels around a column's top or bottom that grab that face
-const int c_zwnd_dragThreshold = 2; // device pixels the mouse moves before a press becomes a drag
+const int c_zwnd_edgeEpsilon = 4; // logical pixels around a column's top or bottom that grab that face
+const int c_zwnd_dragThreshold = 2; // logical pixels the mouse moves before a press becomes a drag
 
 ToggleShown g_z_shown( false );
 
@@ -323,7 +323,7 @@ public:
 }
 
 bool ZWnd::findEdge( const std::vector<ZBrushColumn>& columns, int y, const ZBrushColumn*& column, bool& top ) const {
-	float best = c_zwnd_edgeEpsilon + .5f;
+	float best = c_zwnd_edgeEpsilon * GlobalOpenGL().pixelScale() + .5f;
 	column = nullptr;
 	// smallest interval first, so it wins a tie
 	for ( auto i = columns.rbegin(); i != columns.rend(); ++i )
@@ -458,7 +458,7 @@ void ZWnd::Z_MouseMoved( int x, int y, unsigned int buttons ){
 		m_move_y = y;
 	}
 	else if ( m_drag == eDragPending ) {
-		if ( std::abs( y - m_drag_y ) > c_zwnd_dragThreshold ) {
+		if ( std::abs( y - m_drag_y ) > c_zwnd_dragThreshold * GlobalOpenGL().pixelScale() ) {
 			dragBegin();
 			dragUpdate( y );
 		}
@@ -817,7 +817,7 @@ void ZWnd::Z_DrawGrid( bool text ){
 	if ( a < 1.0f ) {
 		gl().glDisable( GL_BLEND );
 	}
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 }
 
 void ZWnd::Z_DrawColumns(){
@@ -847,7 +847,7 @@ void ZWnd::Z_DrawColumns(){
 	}
 
 	// selected outlines last, so neighbours do not cover them
-	gl().glLineWidth( 2 );
+	gl().glLineWidth( 2 * GlobalOpenGL().pixelScale() );
 	gl().glColor3fv( vector3_to_array( g_xywindow_globals.color_selbrushes ) );
 	for ( const ZBrushColumn& column : columns )
 	{
@@ -860,7 +860,7 @@ void ZWnd::Z_DrawColumns(){
 			gl().glEnd();
 		}
 	}
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 }
 
 void ZWnd::Z_DrawCameraIcon(){
@@ -871,8 +871,8 @@ void ZWnd::Z_DrawCameraIcon(){
 	const float z = Camera_getOrigin( *g_pParentWnd->GetCamWnd() ).z();
 	const double a = degrees_to_radians( Camera_getAngles( *g_pParentWnd->GetCamWnd() )[CAMERA_PITCH] );
 	// sizes in pixels; divide vertical ones by the scale, since y is in world units
-	const float fov = 48;
-	const float box = 16;
+	const float fov = 48 * GlobalOpenGL().pixelScale();
+	const float box = 16 * GlobalOpenGL().pixelScale();
 
 	gl().glColor3fv( vector3_to_array( g_xywindow_globals.color_camera ) );
 	gl().glBegin( GL_LINE_STRIP );
@@ -947,7 +947,7 @@ void ZWnd::Z_Draw(){
 	gl().glLoadIdentity();
 
 	gl().glDisable( GL_LINE_STIPPLE );
-	gl().glLineWidth( 1 );
+	gl().glLineWidth( GlobalOpenGL().pixelScale() );
 	gl().glDisableClientState( GL_TEXTURE_COORD_ARRAY );
 	gl().glDisableClientState( GL_NORMAL_ARRAY );
 	gl().glDisableClientState( GL_COLOR_ARRAY );

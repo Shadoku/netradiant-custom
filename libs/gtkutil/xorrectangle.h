@@ -86,7 +86,7 @@ public:
 
 			gl().glDisable( GL_BLEND );
 			gl().glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-			gl().glLineWidth( 1 );
+			gl().glLineWidth( GlobalOpenGL().pixelScale() );
 			gl().glColor3f( 1.f, .5f, 0.f );
 			draw( rect, GL_LINE_LOOP );
 

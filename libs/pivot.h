@@ -22,6 +22,7 @@
 #pragma once
 
 #include "math/matrix.h"
+#include "igl.h"
 
 
 inline void billboard_viewplaneOriented( Matrix4& rotation, const Matrix4& world2screen ){
@@ -150,9 +151,10 @@ inline void pivot_scale( Matrix4& scale, const Matrix4& pivot2screen ){
 }
 
 // scale by (inverse) W
+// and by the display's scale: manipulators are sized in logical pixels
 inline void pivot_perspective( Matrix4& scale, const Matrix4& pivot2screen ){
 	scale = g_matrix4_identity;
-	scale[0] = scale[5] = scale[10] = pivot2screen[15];
+	scale[0] = scale[5] = scale[10] = pivot2screen[15] * GlobalOpenGL().pixelScale();
 }
 
 inline void ConstructDevice2Manip( Matrix4& device2manip, const Matrix4& object2world, const Matrix4& world2view, const Matrix4& view2device, const Matrix4& device2screen ){

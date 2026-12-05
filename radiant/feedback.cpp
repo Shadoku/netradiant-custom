@@ -129,7 +129,7 @@ void CPointMsg::DropHighlight(){
 
 void CPointMsg::Draw2D( VIEWTYPE vt ){
 	NDIM1NDIM2( vt )
-	gl().glPointSize( 4 );
+	gl().glPointSize( 4 * GlobalOpenGL().pixelScale() );
 	gl().glColor3f( 1, 0, 0 );
 	gl().glBegin( GL_POINTS );
 	gl().glVertex2f( pt[nDim1], pt[nDim2] );
@@ -203,12 +203,12 @@ void CWindingMsg::Draw2D( VIEWTYPE vt ){
 	NDIM1NDIM2( vt )
 	gl().glColor3f( 1, 0, 0 );
 
-	gl().glPointSize( 4 );
+	gl().glPointSize( 4 * GlobalOpenGL().pixelScale() );
 	gl().glBegin( GL_POINTS );
 	for ( i = 0; i < numpoints; ++i )
 		gl().glVertex2f( wt[i][nDim1], wt[i][nDim2] );
 	gl().glEnd();
-	gl().glPointSize( 1 );
+	gl().glPointSize( GlobalOpenGL().pixelScale() );
 
 	gl().glEnable( GL_BLEND );
 	gl().glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );

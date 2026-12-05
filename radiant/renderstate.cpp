@@ -96,6 +96,11 @@ std::size_t g_count_states;
 std::size_t g_count_transforms;
 Timer g_timer;
 
+// dash lengths are in device pixels: stretch them with the display's scale
+inline GLint stippleFactorScaled( GLint factor ){
+	return std::max( 1, static_cast<int>( factor * GlobalOpenGL().pixelScale() + .5f ) );
+}
+
 inline void count_prim(){
 	++g_count_prims;
 }
@@ -937,7 +942,7 @@ public:
 		current.m_sort = OpenGLState::eSortFirst;
 
 		// default renderstate settings
-		gl().glLineStipple( current.m_linestipple_factor, current.m_linestipple_pattern );
+		gl().glLineStipple( stippleFactorScaled( current.m_linestipple_factor ), current.m_linestipple_pattern );
 		gl().glPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
 		gl().glDisable( GL_LIGHTING );
 		gl().glDisable( GL_TEXTURE_2D );
@@ -963,8 +968,8 @@ public:
 		gl().glColor4f( 1, 1, 1, 1 );
 		gl().glDepthFunc( GL_LESS );
 		gl().glAlphaFunc( GL_ALWAYS, 0 );
-		gl().glLineWidth( 1 );
-		gl().glPointSize( 1 );
+		gl().glLineWidth( GlobalOpenGL().pixelScale() );
+		gl().glPointSize( GlobalOpenGL().pixelScale() );
 
 		gl().glHint( GL_FOG_HINT, GL_NICEST );
 		gl().glDisable( GL_FOG );
@@ -1442,7 +1447,7 @@ void OpenGLState_apply( const OpenGLState& self, OpenGLState& current, unsigned 
 	if ( state & RENDER_LINESTIPPLE
 	     && ( self.m_linestipple_factor != current.m_linestipple_factor
 	          || self.m_linestipple_pattern != current.m_linestipple_pattern ) ) {
-		gl().glLineStipple( self.m_linestipple_factor, self.m_linestipple_pattern );
+		gl().glLineStipple( stippleFactorScaled( self.m_linestipple_factor ), self.m_linestipple_pattern );
 		GlobalOpenGL_debugAssertNoErrors();
 		current.m_linestipple_factor = self.m_linestipple_factor;
 		current.m_linestipple_pattern = self.m_linestipple_pattern;
@@ -1524,14 +1529,14 @@ void OpenGLState_apply( const OpenGLState& self, OpenGLState& current, unsigned 
 
 	if ( !( state & RENDER_FILL )
 	     && self.m_linewidth != current.m_linewidth ) {
-		gl().glLineWidth( self.m_linewidth );
+		gl().glLineWidth( self.m_linewidth * GlobalOpenGL().pixelScale() ); // states are in logical pixels
 		GlobalOpenGL_debugAssertNoErrors();
 		current.m_linewidth = self.m_linewidth;
 	}
 
 	if ( !( state & RENDER_FILL )
 	     && self.m_pointsize != current.m_pointsize ) {
-		gl().glPointSize( self.m_pointsize );
+		gl().glPointSize( self.m_pointsize * GlobalOpenGL().pixelScale() );
 		GlobalOpenGL_debugAssertNoErrors();
 		current.m_pointsize = self.m_pointsize;
 	}
